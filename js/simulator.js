@@ -45,6 +45,22 @@ window.SafeFlow = window.SafeFlow || {};
     available: [0, 1, 0]
   };
 
+  const TIGHT_CONTENTION_SAMPLE = {
+    n: 3,
+    m: 4,
+    allocation: [
+      [0, 0, 1, 2],
+      [1, 0, 0, 0],
+      [1, 3, 5, 4]
+    ],
+    maximum: [
+      [0, 0, 1, 2],
+      [1, 7, 5, 0],
+      [2, 3, 5, 6]
+    ],
+    available: [1, 5, 2, 0]
+  };
+
   SF.initSimulator = function () {
     const Banker = SF.Banker;
     if (!Banker) return;
@@ -54,6 +70,7 @@ window.SafeFlow = window.SafeFlow || {};
     const applyDimBtn = document.getElementById("applyDimensionsBtn");
     const loadSafeBtn = document.getElementById("loadSafeSampleBtn");
     const loadUnsafeBtn = document.getElementById("loadUnsafeSampleBtn");
+    const loadTightBtn = document.getElementById("loadTightSampleBtn");
     const resetBtn = document.getElementById("resetSimBtn");
     const checkBtn = document.getElementById("checkSafeStateBtn");
     const errorBanner = document.getElementById("simErrorBanner");
@@ -558,7 +575,10 @@ window.SafeFlow = window.SafeFlow || {};
             <span class="mini-kicker">Final Result</span>
             <h3>${res.isSafe ? "System Avoids Deadlock Safely" : "No Safe Sequence Found"}</h3>
           </div>
-          ${badgeHtml}
+          <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+            ${badgeHtml}
+            <button type="button" class="btn btn-soft btn-sm" id="copyLabReportBtn">Copy Report</button>
+          </div>
         </div>
 
         <div class="result-summary-grid">
@@ -583,6 +603,33 @@ window.SafeFlow = window.SafeFlow || {};
         <div class="narrative-callout ${res.isSafe ? "narrative-safe" : "narrative-unsafe"}" style="margin-bottom:0;">
           <p>${explanationText}</p>
         </div>`;
+
+      const copyBtn = document.getElementById("copyLabReportBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          const lines = [
+            "SafeFlow – Banker's Algorithm Simulation Report",
+            `System Dimensions: ${state.n} Processes x ${state.m} Resources`,
+            `Available: [${state.available.join(", ")}]`,
+            "Allocation | Maximum | Need:",
+            ...Array.from({ length: state.n }, (_, i) =>
+              `  P${i}: Alloc [${state.allocation[i].join(", ")}] | Max [${state.maximum[i].join(", ")}] | Need [${res.need[i].join(", ")}]`
+            ),
+            `Result: ${res.isSafe ? "SAFE STATE" : "UNSAFE STATE"}`,
+            res.isSafe
+              ? `Safe Sequence: <${res.safeSequence.map((p) => `P${p}`).join(", ")}>`
+              : `Blocked Processes: ${res.blockedProcesses.map((p) => `P${p}`).join(", ")}`,
+            `Final Work: [${res.finalWork.join(", ")}]`
+          ];
+          const reportText = lines.join("\n");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(reportText).then(() => {
+              copyBtn.textContent = "Copied!";
+              setTimeout(() => { copyBtn.textContent = "Copy Report"; }, 1800);
+            }).catch(() => {});
+          }
+        });
+      }
     }
 
     function launchTrace(alloc, max, avail, saveToHistory = true) {
@@ -773,6 +820,7 @@ window.SafeFlow = window.SafeFlow || {};
 
     loadSafeBtn.addEventListener("click", () => loadPreset(SAFE_SAMPLE));
     loadUnsafeBtn.addEventListener("click", () => loadPreset(UNSAFE_SAMPLE));
+    if (loadTightBtn) loadTightBtn.addEventListener("click", () => loadPreset(TIGHT_CONTENTION_SAMPLE));
     resetBtn.addEventListener("click", () => {
       clearTrace();
       resizeMatrices(state.n, state.m, true);
@@ -824,6 +872,25 @@ window.SafeFlow = window.SafeFlow || {};
       state.stepIndex = state.traceResult.steps.length - 1;
       renderStep();
       resultsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Keyboard shortcuts inside active Simulator trace (ArrowLeft, ArrowRight, Space)
+    document.addEventListener("keydown", (e) => {
+      const simView = document.getElementById("simulator");
+      if (!simView || !simView.classList.contains("active") || !state.traceResult) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepNextBtn.click();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepPrevBtn.click();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        autoPlayBtn.click();
+      }
     });
 
     if (saveScenarioBtn && scenarioNameInput) {

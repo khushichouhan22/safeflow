@@ -104,6 +104,7 @@
             <div class="vault-footer">
               <div class="vault-btns">
                 <button type="button" class="btn btn-ink btn-sm" id="heroVaultNextBtn">Next Step &rarr;</button>
+                <button type="button" class="btn btn-safe btn-sm" id="heroVaultAutoBtn">Auto Demo</button>
                 <button type="button" class="btn btn-soft btn-sm" id="heroVaultResetBtn">Reset</button>
               </div>
               <span class="mono-muted" id="heroVaultStepLabel">Step 1 / 4</span>
@@ -288,8 +289,9 @@
             </div>
 
             <div class="toolbar-presets">
-              <button type="button" class="btn btn-soft btn-sm" id="loadSafeSampleBtn">Safe Sample</button>
-              <button type="button" class="btn btn-soft btn-sm" id="loadUnsafeSampleBtn">Unsafe Sample</button>
+              <button type="button" class="btn btn-soft btn-sm" id="loadSafeSampleBtn">Safe Sample (5&times;3)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="loadUnsafeSampleBtn">Unsafe Sample (4&times;3)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="loadTightSampleBtn">Contention (3&times;4)</button>
               <button type="button" class="btn btn-danger-soft btn-sm" id="resetSimBtn">Reset</button>
               <button type="button" class="btn btn-ink" id="checkSafeStateBtn">
                 <span aria-hidden="true">&#9654;</span> Check Safe State
@@ -345,6 +347,7 @@
               <h3>Live Algorithm Studio</h3>
             </div>
             <div class="playback-controls">
+              <span class="kbd-hint" title="Keyboard shortcuts">Keys: &larr; &rarr; Space</span>
               <button type="button" class="btn btn-soft btn-sm" id="stepPrevBtn" disabled>&larr; Prev</button>
               <button type="button" class="btn btn-ink btn-sm" id="stepNextBtn">Next &rarr;</button>
               <button type="button" class="btn btn-safe btn-sm" id="autoPlayBtn">Auto Play</button>

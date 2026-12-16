@@ -85,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const vaultBorrowersEl = document.getElementById("heroVaultBorrowers");
   const vaultNarrativeEl = document.getElementById("heroVaultNarrative");
   const vaultNextBtn = document.getElementById("heroVaultNextBtn");
+  const vaultAutoBtn = document.getElementById("heroVaultAutoBtn");
   const vaultResetBtn = document.getElementById("heroVaultResetBtn");
   const vaultStepLabel = document.getElementById("heroVaultStepLabel");
   const vaultTabs = Array.from(document.querySelectorAll("[data-vault-mode]"));
@@ -159,6 +160,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (vaultAmountEl && vaultBorrowersEl) {
     let vaultMode = "safe";
     let vaultStep = 0;
+    let vaultTimer = null;
+
+    function stopVaultAuto() {
+      if (vaultTimer) {
+        clearInterval(vaultTimer);
+        vaultTimer = null;
+      }
+      if (vaultAutoBtn) vaultAutoBtn.textContent = "Auto Demo";
+    }
 
     function renderVault() {
       const frames = VAULT_SCENARIOS[vaultMode];
@@ -189,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     vaultTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
+        stopVaultAuto();
         vaultMode = tab.dataset.vaultMode;
         vaultStep = 0;
         vaultTabs.forEach((t) => t.classList.toggle("active", t === tab));
@@ -197,6 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     vaultNextBtn.addEventListener("click", () => {
+      stopVaultAuto();
       const frames = VAULT_SCENARIOS[vaultMode];
       if (vaultStep < frames.length - 1) {
         vaultStep++;
@@ -204,7 +216,32 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    if (vaultAutoBtn) {
+      vaultAutoBtn.addEventListener("click", () => {
+        if (vaultTimer) {
+          stopVaultAuto();
+          return;
+        }
+        const frames = VAULT_SCENARIOS[vaultMode];
+        if (vaultStep >= frames.length - 1) {
+          vaultStep = 0;
+          renderVault();
+        }
+        vaultAutoBtn.textContent = "Pause";
+        vaultTimer = setInterval(() => {
+          const list = VAULT_SCENARIOS[vaultMode];
+          if (vaultStep >= list.length - 1) {
+            stopVaultAuto();
+            return;
+          }
+          vaultStep++;
+          renderVault();
+        }, 1450);
+      });
+    }
+
     vaultResetBtn.addEventListener("click", () => {
+      stopVaultAuto();
       vaultStep = 0;
       renderVault();
     });

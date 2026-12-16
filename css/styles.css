@@ -1072,7 +1072,14 @@ code {
 .unified-table th.group-max { background: var(--bg-subtle); color: var(--ink-900); font-size: 0.78rem; }
 .unified-table th.group-need { background: var(--amber-50); color: #92400e; font-size: 0.78rem; }
 .unified-table th.sub-col { background: #fafbfc; color: var(--ink-500); font-size: 0.74rem; }
-.unified-table th.proc-head { background: #fafbfc; color: var(--ink-900); width: 58px; }
+.unified-table th.proc-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fafbfc;
+  color: var(--ink-900);
+  width: 58px;
+}
 
 .unified-table input.cell-input {
   width: 48px;
@@ -1111,7 +1118,17 @@ code {
   margin-bottom: 1rem;
 }
 
-.playback-controls { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.playback-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-500);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+}
 .trace-progress-bar { margin-bottom: 1rem; }
 
 .trace-progress-meta {

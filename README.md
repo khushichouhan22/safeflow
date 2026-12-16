@@ -1,22 +1,24 @@
-# SafeFlow – Banker's Algorithm Learning & Simulation Platform
+# SafeFlow – Banker's Algorithm Interactive Studio
 
 **Group:** G6 – Bro X Code  
 **Subject:** Operating Systems  
 **Problem Statement:** Banker's Algorithm – Deadlock Avoidance Simulator  
+**Live Demo:** https://khushichouhan22.github.io/safeflow/  
+**GitHub Repository:** https://github.com/khushichouhan22/safeflow  
 
 ---
 
 ## 1. Overview
 
-**SafeFlow** is an interactive educational web platform designed to teach and demonstrate **Banker's Algorithm** from zero prior knowledge. Rather than acting as a plain calculator, it guides learners step by step through core Operating Systems concepts, the four resource matrices, the 7-step safety algorithm flowchart, a live step-by-step simulator, and a self-check practice quiz.
+**SafeFlow** is an interactive educational platform designed in an editorial studio workspace style to teach and demonstrate **Banker's Algorithm** from zero prior knowledge. Instead of endless scrolling or acting as a plain calculator, it guides learners across focused workspace views: **Overview**, **Learn (10 Lessons)**, **Matrices & Flow**, **Simulator Lab**, and **Practice Quiz**.
 
 ---
 
 ## 2. Technology Stack
 
-- **HTML5** – Semantic structure and accessible sections
-- **CSS3** – Responsive dark navy/blue shell with light reading cards, semantic safe (green) and unsafe (red) indicators
-- **Vanilla JavaScript** – Modular client-side architecture with zero external dependencies or build steps (works both over `file://` and local HTTP servers)
+- **HTML5** – Workspace app-view architecture and accessible semantic markup
+- **CSS3** – Minimalist warm-light studio design (`Space Grotesk`, `Inter`, `JetBrains Mono`) with green safe-state and red unsafe/error indicators, sticky table column on mobile, and animated SVG resource flows
+- **Vanilla JavaScript** – Modular client-side engine with zero external frameworks or build steps (works over `file://`, local HTTP servers, and GitHub Pages)
 
 ---
 
@@ -24,86 +26,60 @@
 
 ```text
 safeflow/
-├── index.html                # Main single-page educational & simulation interface
-├── README.md                 # Project documentation for assignment submission
-├── PRESENTATION_NOTES.md     # Demo script & viva Q&A preparation for Group G6
+├── index.html                # Workspace shell & 5 interactive views
+├── README.md                 # Assignment documentation
+├── PRESENTATION_NOTES.md     # 3-minute live demo flow & viva Q&A
 ├── css/
-│   └── styles.css            # Responsive design system and theme tokens
+│   └── styles.css            # Warm editorial studio design system
 └── js/
-    ├── storage.js            # Browser localStorage persistence (scenarios, history, progress, quiz score)
-    ├── concepts.js           # 10 OS concepts, SVG diagrams, Matrices Explorer & Flowchart
-    ├── banker.js             # Core validation & Banker's Safety Algorithm trace engine
-    ├── simulator.js          # Dynamic matrix editor, step playback & results UI
-    ├── quiz.js               # 6-question interactive Practice Quiz with explanations
-    └── app.js                # Module initialization, scroll-spy nav & tooltips
+    ├── storage.js            # Browser localStorage (scenarios, history, progress, best quiz score)
+    ├── concepts.js           # 10 OS concepts with diagrams, Matrices Explorer & 7-step Flowchart
+    ├── banker.js             # Safety trace, pseudocode line map, all-sequences & Request[i] engine
+    ├── simulator.js          # Unified Matrix Workbench, animated SVG flow, debugger & report export
+    ├── quiz.js               # 6-question Practice Quiz with instant explanations
+    └── app.js                # Workspace view switcher, Hero Vault Auto-Demo & tooltips
 ```
 
 ---
 
 ## 4. Key Features
 
-### A. Home / Landing Page
-- Beginner-friendly **Banker's Loan Analogy** connecting banking concepts to OS resource management.
-- Direct actions for **Start Learning**, **Try Simulator**, and **Practice Quiz**.
-- 5-step visual **Learning Journey** overview.
+### A. Overview & Interactive Banker's Vault
+- Beginner-friendly **Banker's Vault** live playground right on the landing view with **Safe Path** vs **Deadlock** toggle, step controls, and **Auto Demo**.
+- 5-step **Learning Journey** cards that jump straight to each workspace.
 
 ### B. Learn Banker's Algorithm (From Zero)
-Covers 10 foundational topics with formal definitions, plain-English explanations, practical examples, custom SVG illustrations, and a progress tracker:
-1. Operating System
-2. Process
-3. Resources
-4. Resource Allocation
-5. Deadlock
-6. Deadlock Avoidance
-7. Banker's Algorithm
-8. Safe State
-9. Unsafe State
-10. Safe Sequence
+10 foundational lessons with formal definitions, plain-English explanations, real-world examples, vector diagrams, and persistent progress tracking:
+1. Operating System  
+2. Process  
+3. Resources  
+4. Resource Allocation  
+5. Deadlock  
+6. Deadlock Avoidance  
+7. Banker's Algorithm  
+8. Safe State  
+9. Unsafe State  
+10. Safe Sequence  
 
-### C. Understand the Matrices
-- Explains **Allocation Matrix**, **Maximum Matrix**, **Available Vector**, and **Need Matrix**.
-- Interactive **Need Matrix Explorer** demonstrating `Need[i][j] = Maximum[i][j] - Allocation[i][j]` with live cell highlighting.
+### C. Matrices & 7-Step Algorithm Flowchart
+- Explains **Allocation**, **Maximum**, **Available**, and **Need** (`Need = Maximum - Allocation`) with an interactive click-to-inspect **Need Calculator**.
+- Synchronized 7-step walkthrough and light vector **Flowchart**.
 
-### D. How Banker's Algorithm Works
-- 7-step visual breakdown paired with an interactive **SVG Flowchart** and concrete example calculations.
+### D. Simulator Lab & Live Algorithm Studio
+- **Unified Matrix Workbench**: Edit `Allocation`, `Maximum`, and `Available` in a single aligned table (`Process | Allocation | Maximum | Need`) with auto-calculated `Need` and strict validation (rejects negative values, non-integers, and `Allocation > Maximum`).
+- **Curated Presets**: **Safe Sample (5×3)**, **Unsafe Sample (4×3)**, **Contention (3×4)**, plus **Resize** (`1–10` processes, `1–6` resources) and **Reset**.
+- **What-If Resource Request Mode**: Test whether an immediate `Request[i]` from any process `Pi` should be **GRANTED** or **DENIED (Wait)**, and apply granted requests directly to the matrices.
+- **Live Resource & Process Flow SVG + Pseudocode Tracer**: Watch animated flow lines between the `Work Pool` and `P0..Pn-1`, highlighted executing pseudocode lines (`1–8`), and live `Work` capacity bars.
+- **Playback & Shortcuts**: `Prev`, `Next`, `Auto Play`, `Final Result`, plus keyboard shortcuts (`←`, `→`, `Space`).
+- **All Safe Sequences Explorer & Lab Report Export**: Discovers multiple valid Safe Sequences (up to 12+) and includes a **Copy Report** button for lab submissions.
+- **Browser Persistence (`localStorage`)**: Save, load, and delete custom scenarios and restore past simulation runs from **Simulation History**.
 
-### E. Interactive Simulator, Step-by-Step Visualization & Results
-- Configure custom dimensions (`1–10` processes, `1–6` resource types).
-- Editable **Allocation**, **Maximum**, and **Available** tables with automatic **Need** calculation.
-- Strict input validation rejecting negative values, non-integers, and `Allocation > Maximum`.
-- One-click **Load Sample Data (Safe)**, **Load Unsafe Example**, and **Reset** controls.
-- Full execution playback: **Previous Step**, **Next Step**, **Auto Play / Pause**, **Jump to Final Result**, progress bar, matrix row highlighting, plain-English step explanations, and execution log.
-- Clear **Results Panel** displaying Safe/Unsafe State badge, Safe Sequence (or blocked processes), Final `Work` vector, and execution order.
-- **Browser Persistence (`localStorage`)**: Save, load, and delete custom matrix scenarios, automatically record simulation history, and persist learning progress and best quiz score locally without a backend server.
-
-### F. Practice Quiz
-- 6 interactive multiple-choice questions with immediate feedback, explanations, and score summary.
+### E. Practice Quiz
+- 6 multiple-choice questions with instant explanations and persistent best score.
 
 ---
 
 ## 5. How to Run
 
-### Option 1: Open Directly in Browser
-Double-click `safeflow/index.html` to open it in Chrome, Edge, or Firefox. No installation or internet connection is required.
-
-### Option 2: Run via Local HTTP Server
-From inside the `safeflow/` folder:
-```bash
-python -m http.server 8000
-```
-Then open `http://localhost:8000` in your browser.
-
----
-
-## 6. Included Sample Scenarios
-
-### Classic Safe Scenario (`5` Processes × `3` Resources)
-- **Available:** `[3, 3, 2]`
-- **Result:** **SAFE STATE**
-- **Safe Sequence:** `<P1, P3, P4, P0, P2>`
-- **Final Work:** `[10, 5, 7]`
-
-### Unsafe Scenario (`4` Processes × `3` Resources)
-- **Available:** `[0, 1, 0]`
-- **Result:** **UNSAFE STATE**
-- **Blocked Processes:** `P0, P1, P2, P3` (none satisfy `Need <= Work`)
+1. **Online:** Visit https://khushichouhan22.github.io/safeflow/
+2. **Offline:** Double-click `safeflow/index.html` in any modern browser, or run `python -m http.server 8000` inside `safeflow/`.
