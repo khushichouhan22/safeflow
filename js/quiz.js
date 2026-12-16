@@ -93,9 +93,9 @@ window.SafeFlow = window.SafeFlow || {};
         container.innerHTML = `
           <div class="quiz-header">
             <div>
-              <span class="eyebrow">Quiz Complete</span>
+              <span class="mini-kicker">Quiz Complete</span>
               <h3>Your Score: ${score} / ${QUESTIONS.length} (${pct}%)</h3>
-              ${savedBest ? `<span style="font-size:0.84rem; color:var(--text-muted);">Best Saved Score: <strong>${savedBest.score} / ${savedBest.total}</strong></span>` : ""}
+              ${savedBest ? `<span style="font-size:0.84rem; color:var(--ink-500);">Best Saved Score: <strong>${savedBest.score} / ${savedBest.total}</strong></span>` : ""}
             </div>
             <span class="result-badge ${passed ? "safe" : "unsafe"}">
               ${passed ? "Great Understanding!" : "Review & Try Again"}
@@ -103,12 +103,12 @@ window.SafeFlow = window.SafeFlow || {};
           </div>
           <p style="margin-bottom:1.25rem;">
             ${passed
-              ? "You have a solid grasp of Banker's Algorithm, the four matrices, and how safe sequences prevent deadlocks. Experiment with custom cases in the Simulator above!"
+              ? "You have a solid grasp of Banker's Algorithm, the four matrices, and how safe sequences prevent deadlocks. Experiment with custom cases in the Simulator Lab!"
               : "Revisit the Learn and Matrices sections to review Need = Maximum - Allocation and the Need <= Work rule, then retake the quiz."}
           </p>
           <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="retakeQuizBtn">Retake Quiz</button>
-            <a href="#simulator" class="btn btn-outline">Open Simulator</a>
+            <button type="button" class="btn btn-ink" id="retakeQuizBtn">Retake Quiz</button>
+            <button type="button" class="btn btn-soft" data-view-target="simulator">Open Simulator Lab</button>
           </div>`;
 
         document.getElementById("retakeQuizBtn").addEventListener("click", () => {
@@ -151,10 +151,10 @@ window.SafeFlow = window.SafeFlow || {};
             <strong>${isCorrect ? "Correct!" : "Not quite."}</strong> ${q.explanation}
           </div>` : ""}
         <div class="quiz-footer">
-          <span style="font-size:0.86rem; color:var(--text-muted);">
+          <span style="font-size:0.86rem; color:var(--ink-500);">
             ${answered ? "Read the explanation above, then continue." : "Select an answer to check immediately."}
           </span>
-          <button type="button" class="btn btn-primary" id="quizNextBtn" ${answered ? "" : "disabled"}>
+          <button type="button" class="btn btn-ink" id="quizNextBtn" ${answered ? "" : "disabled"}>
             ${current === QUESTIONS.length - 1 ? "See Final Score" : "Next Question &rarr;"}
           </button>
         </div>`;

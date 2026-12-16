@@ -1,5 +1,5 @@
 /* =========================================================
-   SafeFlow – Interactive Simulator, Live Debugger, Request Tester & Persistence
+   SafeFlow – Unified Matrix Workbench, Animated Flow SVG & Debugger
    ========================================================= */
 
 window.SafeFlow = window.SafeFlow || {};
@@ -58,7 +58,6 @@ window.SafeFlow = window.SafeFlow || {};
     const checkBtn = document.getElementById("checkSafeStateBtn");
     const errorBanner = document.getElementById("simErrorBanner");
 
-    // Mode tabs & What-If Request elements
     const modeSafetyTab = document.getElementById("modeSafetyTab");
     const modeRequestTab = document.getElementById("modeRequestTab");
     const simModeCaption = document.getElementById("simModeCaption");
@@ -68,15 +67,9 @@ window.SafeFlow = window.SafeFlow || {};
     const testRequestBtn = document.getElementById("testRequestBtn");
     const requestOutcomeBox = document.getElementById("requestOutcomeBox");
 
-    const allocWrap = document.getElementById("allocMatrixWrap");
-    const maxWrap = document.getElementById("maxMatrixWrap");
     const availWrap = document.getElementById("availVectorWrap");
-    const needWrap = document.getElementById("needMatrixWrap");
-
-    const allocDimBadge = document.getElementById("allocDimBadge");
-    const maxDimBadge = document.getElementById("maxDimBadge");
     const availDimBadge = document.getElementById("availDimBadge");
-    const needDimBadge = document.getElementById("needDimBadge");
+    const unifiedMatrixWrap = document.getElementById("unifiedMatrixWrap");
 
     const visualizerPanel = document.getElementById("visualizerPanel");
     const resultsPanel = document.getElementById("resultsPanel");
@@ -89,9 +82,9 @@ window.SafeFlow = window.SafeFlow || {};
     const stepPhaseTag = document.getElementById("stepPhaseTag");
     const traceProgressBar = document.getElementById("traceProgressBar");
     const stepNarrativeBox = document.getElementById("stepNarrativeBox");
+    const systemFlowSvg = document.getElementById("systemFlowSvg");
     const pseudocodeList = document.getElementById("pseudocodeList");
     const liveVaultBars = document.getElementById("liveVaultBars");
-    const processNodesGrid = document.getElementById("processNodesGrid");
     const currentCheckWidget = document.getElementById("currentCheckWidget");
     const workVectorWidget = document.getElementById("workVectorWidget");
     const finishArrayWidget = document.getElementById("finishArrayWidget");
@@ -192,79 +185,86 @@ window.SafeFlow = window.SafeFlow || {};
         </span>`).join("");
     }
 
-    function renderEditableTable(container, matrixName, data, isVector = false) {
+    function renderAvailableChips() {
       const resNames = Banker.getResourceNames(state.m);
-      const thead = `
-        <thead>
-          <tr>
-            <th class="proc-label">${isVector ? "Pool" : "Proc"}</th>
-            ${resNames.map((name) => `<th>${name}</th>`).join("")}
-          </tr>
-        </thead>`;
-
-      let tbody = "";
-      if (isVector) {
-        tbody = `
-          <tbody>
-            <tr>
-              <th class="proc-label">Avail</th>
-              ${data.map((val, j) => `
-                <td>
-                  <input type="number" min="0" step="1" class="cell-input" data-matrix="available" data-row="0" data-col="${j}" value="${Number.isNaN(val) ? "" : val}" aria-label="Available Resource ${resNames[j]}">
-                </td>`).join("")}
-            </tr>
-          </tbody>`;
-      } else {
-        tbody = `
-          <tbody>
-            ${data.map((row, i) => `
-              <tr data-proc-row="${i}">
-                <th class="proc-label">P${i}</th>
-                ${row.map((val, j) => `
-                  <td>
-                    <input type="number" min="0" step="1" class="cell-input" data-matrix="${matrixName}" data-row="${i}" data-col="${j}" value="${Number.isNaN(val) ? "" : val}" aria-label="${matrixName} P${i} Resource ${resNames[j]}">
-                  </td>`).join("")}
-              </tr>`).join("")}
-          </tbody>`;
-      }
-
-      container.innerHTML = `<table class="sim-table">${thead}${tbody}</table>`;
+      if (availDimBadge) availDimBadge.textContent = `1 × ${state.m}`;
+      availWrap.innerHTML = resNames.map((name, j) => {
+        const val = state.available[j];
+        return `
+          <label class="avail-chip">
+            <span>${name}</span>
+            <input type="number" min="0" step="1" class="cell-input" data-matrix="available" data-row="0" data-col="${j}" value="${Number.isNaN(val) ? "" : val}" aria-label="Available Resource ${name}">
+          </label>`;
+      }).join("");
     }
 
-    function renderNeedMatrix() {
+    function renderUnifiedTable() {
       const resNames = Banker.getResourceNames(state.m);
+      const subHeaders = resNames.map((name) => `<th class="sub-col">${name}</th>`).join("");
+
       const thead = `
         <thead>
           <tr>
-            <th class="proc-label">Proc</th>
-            ${resNames.map((name) => `<th>${name}</th>`).join("")}
+            <th rowspan="2" class="proc-head">Proc</th>
+            <th colspan="${state.m}" class="group-alloc">
+              Allocation
+              <button type="button" class="tooltip-trigger" data-tooltip="Units currently held by each process." aria-label="Allocation info">?</button>
+            </th>
+            <th colspan="${state.m}" class="group-max">
+              Maximum
+              <button type="button" class="tooltip-trigger" data-tooltip="Maximum units each process can ever request." aria-label="Maximum info">?</button>
+            </th>
+            <th colspan="${state.m}" class="group-need">
+              Need (Max &minus; Alloc)
+              <button type="button" class="tooltip-trigger" data-tooltip="Auto-calculated remaining requirement." aria-label="Need info">?</button>
+            </th>
           </tr>
+          <tr>${subHeaders}${subHeaders}${subHeaders}</tr>
         </thead>`;
 
       const tbody = `
         <tbody>
-          ${Array.from({ length: state.n }, (_, i) => `
-            <tr data-proc-row="${i}">
-              <th class="proc-label">P${i}</th>
-              ${Array.from({ length: state.m }, (_, j) => {
-                const alloc = state.allocation[i][j];
-                const maxVal = state.maximum[i][j];
-                const validNums = Number.isInteger(alloc) && Number.isInteger(maxVal) && alloc >= 0 && maxVal >= 0;
-                const diff = validNums ? maxVal - alloc : "!";
-                const invalid = !validNums || diff < 0;
-                return `<td class="need-cell ${invalid ? "invalid-cell" : ""}" title="Max (${maxVal}) - Alloc (${alloc})">${invalid && Number.isInteger(diff) ? `${diff} (!)` : diff}</td>`;
-              }).join("")}
-            </tr>`).join("")}
+          ${Array.from({ length: state.n }, (_, i) => {
+            const allocCells = Array.from({ length: state.m }, (_, j) => {
+              const v = state.allocation[i][j];
+              return `<td><input type="number" min="0" step="1" class="cell-input" data-matrix="allocation" data-row="${i}" data-col="${j}" value="${Number.isNaN(v) ? "" : v}" aria-label="Allocation P${i} ${resNames[j]}"></td>`;
+            }).join("");
+
+            const maxCells = Array.from({ length: state.m }, (_, j) => {
+              const v = state.maximum[i][j];
+              return `<td><input type="number" min="0" step="1" class="cell-input" data-matrix="maximum" data-row="${i}" data-col="${j}" value="${Number.isNaN(v) ? "" : v}" aria-label="Maximum P${i} ${resNames[j]}"></td>`;
+            }).join("");
+
+            const needCells = Array.from({ length: state.m }, (_, j) => {
+              const alloc = state.allocation[i][j];
+              const maxVal = state.maximum[i][j];
+              const validNums = Number.isInteger(alloc) && Number.isInteger(maxVal) && alloc >= 0 && maxVal >= 0;
+              const diff = validNums ? maxVal - alloc : "!";
+              const invalid = !validNums || diff < 0;
+              return `<td class="need-cell ${invalid ? "invalid-cell" : ""}" data-need-row="${i}" data-need-col="${j}">${invalid && Number.isInteger(diff) ? `${diff} (!)` : diff}</td>`;
+            }).join("");
+
+            return `<tr data-proc-row="${i}"><th class="proc-head">P${i}</th>${allocCells}${maxCells}${needCells}</tr>`;
+          }).join("")}
         </tbody>`;
 
-      needWrap.innerHTML = `<table class="sim-table">${thead}${tbody}</table>`;
+      unifiedMatrixWrap.innerHTML = `<table class="unified-table">${thead}${tbody}</table>`;
     }
 
-    function updateBadges() {
-      allocDimBadge.textContent = `${state.n} × ${state.m}`;
-      maxDimBadge.textContent = `${state.n} × ${state.m}`;
-      availDimBadge.textContent = `1 × ${state.m}`;
-      needDimBadge.textContent = `${state.n} × ${state.m}`;
+    function updateNeedCellsOnly() {
+      for (let i = 0; i < state.n; i++) {
+        for (let j = 0; j < state.m; j++) {
+          const td = unifiedMatrixWrap.querySelector(`td[data-need-row="${i}"][data-need-col="${j}"]`);
+          if (!td) continue;
+          const alloc = state.allocation[i][j];
+          const maxVal = state.maximum[i][j];
+          const validNums = Number.isInteger(alloc) && Number.isInteger(maxVal) && alloc >= 0 && maxVal >= 0;
+          const diff = validNums ? maxVal - alloc : "!";
+          const invalid = !validNums || diff < 0;
+          td.className = `need-cell ${invalid ? "invalid-cell" : ""}`;
+          td.textContent = invalid && Number.isInteger(diff) ? `${diff} (!)` : String(diff);
+        }
+      }
     }
 
     function markInvalidInputs(errors) {
@@ -279,11 +279,8 @@ window.SafeFlow = window.SafeFlow || {};
     function renderAllMatrices() {
       numProcInput.value = state.n;
       numResInput.value = state.m;
-      updateBadges();
-      renderEditableTable(allocWrap, "allocation", state.allocation, false);
-      renderEditableTable(maxWrap, "maximum", state.maximum, false);
-      renderEditableTable(availWrap, "available", state.available, true);
-      renderNeedMatrix();
+      renderAvailableChips();
+      renderUnifiedTable();
       renderRequestControls();
       showError([]);
     }
@@ -305,7 +302,7 @@ window.SafeFlow = window.SafeFlow || {};
       }
 
       clearTrace();
-      renderNeedMatrix();
+      updateNeedCellsOnly();
 
       const check = Banker.validateInputs(state.allocation, state.maximum, state.available);
       markInvalidInputs(check.errors);
@@ -321,20 +318,102 @@ window.SafeFlow = window.SafeFlow || {};
     function highlightMatrixRows(step) {
       clearRowHighlights();
       for (let i = 0; i < state.n; i++) {
-        const rows = document.querySelectorAll(`#simulator tr[data-proc-row="${i}"]`);
-        rows.forEach((tr) => {
-          if (step.processIndex === i) tr.classList.add("row-inspecting");
-          else if (step.finish[i]) tr.classList.add("row-finished");
-          else if (step.type === "result" && !state.traceResult.isSafe) tr.classList.add("row-blocked");
-        });
+        const tr = unifiedMatrixWrap.querySelector(`tr[data-proc-row="${i}"]`);
+        if (!tr) continue;
+        if (step.processIndex === i) tr.classList.add("row-inspecting");
+        else if (step.finish[i]) tr.classList.add("row-finished");
+        else if (step.type === "result" && !state.traceResult.isSafe) tr.classList.add("row-blocked");
       }
     }
 
-    function renderDebuggerVisuals(step) {
+    /**
+     * Renders the Animated System Resource & Process Flow SVG
+     */
+    function renderSystemFlowSvg(step) {
+      if (!systemFlowSvg) return;
+      const res = state.traceResult;
+      const n = state.n;
+      const width = 520;
+      const rowHeight = 46;
+      const height = Math.max(250, n * rowHeight + 36);
+      const poolX = 96;
+      const poolY = height / 2;
+
+      const poolColor = step.tone === "unsafe" ? "#FEE2E2" : "#ECFDF5";
+      const poolStroke = step.tone === "unsafe" ? "#EF4444" : "#10B981";
+      const poolText = step.tone === "unsafe" ? "#991B1B" : "#065F46";
+
+      let linesSvg = "";
+      let nodesSvg = "";
+
+      for (let i = 0; i < n; i++) {
+        const y = 26 + i * rowHeight + 18;
+        const nodeX = 290;
+        const isInspecting = step.processIndex === i;
+        const isDone = step.finish[i];
+        const isBlocked = step.type === "result" && !res.isSafe && !isDone;
+
+        let stroke = "#CBD5E1";
+        let fill = "#FFFFFF";
+        let titleColor = "#0F172A";
+        let subColor = "#64748B";
+        let badge = "Waiting";
+        let lineCls = "";
+
+        if (isInspecting && step.type === "select") {
+          stroke = "#10B981";
+          fill = "#ECFDF5";
+          titleColor = "#065F46";
+          subColor = "#059669";
+          badge = "+Released";
+          lineCls = "flow-animated";
+        } else if (isInspecting && step.type === "skip") {
+          stroke = "#F59E0B";
+          fill = "#FFFBEB";
+          titleColor = "#92400E";
+          subColor = "#D97706";
+          badge = "Need > Work";
+        } else if (isDone) {
+          stroke = "#10B981";
+          fill = "#F0FDF4";
+          titleColor = "#065F46";
+          subColor = "#059669";
+          badge = "Done";
+        } else if (isBlocked) {
+          stroke = "#EF4444";
+          fill = "#FEF2F2";
+          titleColor = "#991B1B";
+          subColor = "#DC2626";
+          badge = "Blocked";
+        }
+
+        const curve = `M ${poolX + 58} ${poolY} C 215 ${poolY}, 215 ${y}, ${nodeX} ${y}`;
+        linesSvg += `<path d="${curve}" fill="none" stroke="${stroke}" stroke-width="${isInspecting ? 2.8 : 1.5}" class="${lineCls}"/>`;
+
+        nodesSvg += `
+          <g>
+            <rect x="${nodeX}" y="${y - 18}" width="212" height="36" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${isInspecting ? 2.2 : 1.3}"/>
+            <text x="${nodeX + 14}" y="${y + 4}" fill="${titleColor}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">P${i}</text>
+            <text x="${nodeX + 46}" y="${y + 4}" fill="${subColor}" font-size="10.5" font-family="JetBrains Mono, monospace">Need[${res.need[i].join(",")}]</text>
+            <text x="${nodeX + 200}" y="${y + 4}" fill="${titleColor}" font-size="10" font-weight="700" text-anchor="end">${badge}</text>
+          </g>`;
+      }
+
+      const poolSvg = `
+        <g>
+          <rect x="16" y="${poolY - 48}" width="138" height="96" rx="14" fill="${poolColor}" stroke="${poolStroke}" stroke-width="2"/>
+          <text x="85" y="${poolY - 16}" fill="${poolText}" font-size="11" font-weight="700" text-anchor="middle">WORK POOL</text>
+          <text x="85" y="${poolY + 8}" fill="${poolText}" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace" text-anchor="middle">[${step.workAfter.join(", ")}]</text>
+          <text x="85" y="${poolY + 28}" fill="${poolText}" font-size="9.5" text-anchor="middle">${step.releasedAllocation ? `+[${step.releasedAllocation.join(",")}] reclaimed` : "Available Pool"}</text>
+        </g>`;
+
+      systemFlowSvg.innerHTML = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${linesSvg}${poolSvg}${nodesSvg}</svg>`;
+    }
+
+    function renderDebuggerSide(step) {
       const res = state.traceResult;
       const resNames = Banker.getResourceNames(state.m);
 
-      // 1. Pseudocode Line Tracer
       if (pseudocodeList) {
         const activeSet = new Set(step.pseudocodeIndices || []);
         pseudocodeList.innerHTML = Banker.PSEUDOCODE_LINES.map((line, idx) =>
@@ -342,7 +421,6 @@ window.SafeFlow = window.SafeFlow || {};
         ).join("");
       }
 
-      // 2. Live Resource Vault Bars
       if (liveVaultBars) {
         liveVaultBars.innerHTML = step.workAfter.map((wVal, j) => {
           const total = Math.max(1, res.totalResources[j]);
@@ -350,41 +428,11 @@ window.SafeFlow = window.SafeFlow || {};
           return `
             <div class="vault-res-row">
               <div class="vault-res-head">
-                <span>Resource ${resNames[j]}</span>
-                <strong>${wVal} / ${res.totalResources[j]} free (${pct}%)</strong>
+                <span>${resNames[j]}</span>
+                <strong>${wVal} / ${res.totalResources[j]}</strong>
               </div>
               <div class="vault-res-track">
                 <div class="vault-res-fill" style="width:${pct}%;"></div>
-              </div>
-            </div>`;
-        }).join("");
-      }
-
-      // 3. Process Execution State Map
-      if (processNodesGrid) {
-        processNodesGrid.innerHTML = Array.from({ length: state.n }, (_, i) => {
-          const isDone = step.finish[i];
-          const isInspecting = step.processIndex === i;
-          const isBlocked = step.type === "result" && !res.isSafe && !isDone;
-          const cls = isInspecting ? "inspecting" : isDone ? "done" : isBlocked ? "blocked" : "";
-          const badgeText = isInspecting ? "Checking" : isDone ? "Finished" : isBlocked ? "Blocked" : "Waiting";
-
-          const sumAlloc = state.allocation[i].reduce((a, b) => a + b, 0);
-          const sumMax = Math.max(1, state.maximum[i].reduce((a, b) => a + b, 0));
-          const pct = isDone ? 100 : Math.min(100, Math.round((sumAlloc / sumMax) * 100));
-
-          return `
-            <div class="proc-node ${cls}">
-              <div class="proc-node-top">
-                <strong>P${i}</strong>
-                <span class="proc-badge">${badgeText}</span>
-              </div>
-              <div class="proc-node-detail">
-                Alloc: [${state.allocation[i].join(", ")}]<br>
-                Need: [${res.need[i].join(", ")}]
-              </div>
-              <div class="proc-bar-track">
-                <div class="proc-bar-fill" style="width:${pct}%;"></div>
               </div>
             </div>`;
         }).join("");
@@ -410,71 +458,52 @@ window.SafeFlow = window.SafeFlow || {};
       if (step.tone === "skip") stepPhaseTag.classList.add("phase-skip");
       if (step.tone === "unsafe") stepPhaseTag.classList.add("phase-unsafe");
 
-      stepNarrativeBox.className = "step-narrative-box";
+      stepNarrativeBox.className = "narrative-callout";
       if (step.tone === "safe") stepNarrativeBox.classList.add("narrative-safe");
       if (step.tone === "skip") stepNarrativeBox.classList.add("narrative-skip");
       if (step.tone === "unsafe") stepNarrativeBox.classList.add("narrative-unsafe");
       stepNarrativeBox.innerHTML = `<p>${step.explanation}</p>`;
 
-      renderDebuggerVisuals(step);
+      renderSystemFlowSvg(step);
+      renderDebuggerSide(step);
 
       if (step.processIndex !== null) {
         const chips = step.comparisons.map((c) => `
           <div class="check-chip ${c.ok ? "pass" : "fail"}">
-            ${c.resource}: Need ${c.need} ${c.ok ? "&le;" : "&gt;"} Work ${c.work} ${c.ok ? "&#10003;" : "&#10007;"}
+            ${c.resource}: ${c.need} ${c.ok ? "&le;" : "&gt;"} ${c.work} ${c.ok ? "&#10003;" : "&#10007;"}
           </div>`).join("");
-
         const releaseInfo = step.releasedAllocation
-          ? `<div class="release-note">Released Allocation: [${step.releasedAllocation.join(", ")}] added to Work</div>`
+          ? `<div class="release-note">+[${step.releasedAllocation.join(", ")}] released to Work</div>`
           : "";
-
         currentCheckWidget.innerHTML = `
-          <div style="margin-bottom:0.5rem; font-weight:700;">Evaluating Process P${step.processIndex}</div>
-          <div class="check-comparison-grid">${chips}</div>
-          ${releaseInfo}`;
+          <div style="margin-bottom:0.4rem; font-weight:700; font-size:0.86rem;">Inspecting P${step.processIndex}</div>
+          <div class="check-comparison-grid">${chips}</div>${releaseInfo}`;
       } else {
-        currentCheckWidget.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted);">${
-          step.type === "init"
-            ? "Ready to inspect processes from P0 onward."
-            : "Simulation scan complete. See Final Result below."
-        }</p>`;
+        currentCheckWidget.innerHTML = `<span style="font-size:0.84rem; color:var(--ink-500);">${
+          step.type === "init" ? "Ready to scan processes from P0." : "Scan complete."
+        }</span>`;
       }
 
       workVectorWidget.innerHTML = `
         <div class="vector-pills">
-          ${step.workAfter.map((val, j) => `
-            <div class="vector-pill"><span>${resNames[j]}:</span> ${val}</div>`
-          ).join("")}
-        </div>
-        ${step.releasedAllocation
-          ? `<div style="margin-top:0.5rem; font-size:0.8rem; color:var(--text-muted);">Updated from [${step.workBefore.join(", ")}] + [${step.releasedAllocation.join(", ")}]</div>`
-          : ""}`;
+          ${step.workAfter.map((val, j) => `<div class="vector-pill"><span>${resNames[j]}:</span> ${val}</div>`).join("")}
+        </div>`;
 
       finishArrayWidget.innerHTML = `
         <div class="finish-grid">
           ${step.finish.map((done, idx) => {
-            const cls = [
-              "finish-pill",
-              done ? "done" : "",
-              step.processIndex === idx ? "active-check" : ""
-            ].filter(Boolean).join(" ");
+            const cls = ["finish-pill", done ? "done" : "", step.processIndex === idx ? "active-check" : ""].filter(Boolean).join(" ");
             return `<span class="${cls}">P${idx}: ${done ? "True" : "False"}</span>`;
           }).join("")}
         </div>`;
 
-      if (step.safeSequence.length === 0) {
-        safeSequenceWidget.innerHTML = `<span style="font-size:0.88rem; color:var(--text-muted);">No process completed yet.</span>`;
-      } else {
-        safeSequenceWidget.innerHTML = `
-          <div class="sequence-chain">
-            ${step.safeSequence.map((p, idx) =>
-              `${idx > 0 ? '<span class="seq-arrow">&rarr;</span>' : ""}<span class="seq-node">P${p}</span>`
-            ).join("")}
-          </div>`;
-      }
+      safeSequenceWidget.innerHTML = step.safeSequence.length === 0
+        ? `<span style="font-size:0.84rem; color:var(--ink-500);">None yet</span>`
+        : `<div class="sequence-chain">${step.safeSequence.map((p, idx) =>
+            `${idx > 0 ? '<span class="seq-arrow">&rarr;</span>' : ""}<span class="seq-node">P${p}</span>`).join("")}</div>`;
 
-      traceLogList.innerHTML = steps.slice(0, state.stepIndex + 1).map((s, idx) => `
-        <li class="${idx === state.stepIndex ? "current-log" : ""}">${s.logText}</li>`
+      traceLogList.innerHTML = steps.slice(0, state.stepIndex + 1).map((s, idx) =>
+        `<li class="${idx === state.stepIndex ? "current-log" : ""}">${s.logText}</li>`
       ).join("");
       traceLogList.scrollTop = traceLogList.scrollHeight;
 
@@ -482,11 +511,8 @@ window.SafeFlow = window.SafeFlow || {};
       stepNextBtn.disabled = state.stepIndex === total - 1;
       highlightMatrixRows(step);
 
-      if (state.stepIndex === total - 1) {
-        renderFinalResult();
-      } else {
-        resultsPanel.classList.add("hidden");
-      }
+      if (state.stepIndex === total - 1) renderFinalResult();
+      else resultsPanel.classList.add("hidden");
     }
 
     function renderFinalResult() {
@@ -502,12 +528,9 @@ window.SafeFlow = window.SafeFlow || {};
         : `<span class="result-badge unsafe">&#10007; UNSAFE STATE</span>`;
 
       const sequenceHtml = res.isSafe
-        ? `<div class="sequence-chain">
-            ${res.safeSequence.map((p, idx) =>
-              `${idx > 0 ? '<span class="seq-arrow">&rarr;</span>' : ""}<span class="seq-node">P${p}</span>`
-            ).join("")}
-          </div>`
-        : `<span style="color:var(--unsafe-600); font-weight:700;">None &mdash; Blocked: ${res.blockedProcesses.map((p) => `P${p}`).join(", ")}</span>`;
+        ? `<div class="sequence-chain">${res.safeSequence.map((p, idx) =>
+            `${idx > 0 ? '<span class="seq-arrow">&rarr;</span>' : ""}<span class="seq-node">P${p}</span>`).join("")}</div>`
+        : `<span style="color:var(--unsafe-600); font-weight:700;">Blocked: ${res.blockedProcesses.map((p) => `P${p}`).join(", ")}</span>`;
 
       const executionOrderText = res.isSafe
         ? res.safeSequence.map((p, idx) => `${idx + 1}. P${p}`).join(" | ")
@@ -519,9 +542,6 @@ window.SafeFlow = window.SafeFlow || {};
         allSeqHtml = `
           <div class="all-sequences-box">
             <h4>All Valid Safe Sequences Discovered (${sequences.length}${truncated ? "+" : ""})</h4>
-            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.65rem;">
-              A safe system often has multiple valid execution orders—any one of these guarantees zero deadlock:
-            </p>
             <div class="alt-seq-grid">
               ${sequences.map((seq) => `<span class="alt-seq-pill">&lt;${seq.map((p) => `P${p}`).join(", ")}&gt;</span>`).join("")}
             </div>
@@ -529,14 +549,14 @@ window.SafeFlow = window.SafeFlow || {};
       }
 
       const explanationText = res.isSafe
-        ? `The system is in a <strong>Safe State</strong>. Following <strong>&lt;${res.safeSequence.map((p) => `P${p}`).join(", ")}&gt;</strong> ensures every process obtains its needed resources, completes, and returns its allocation to the pool.`
-        : `The system is in an <strong>Unsafe State</strong>. None of the remaining processes (${res.blockedProcesses.map((p) => `P${p}`).join(", ")}) has Need &le; Work [${res.finalWork.join(", ")}]. If they request their full Needs, deadlock can occur.`;
+        ? `The system is in a <strong>Safe State</strong>. Executing <strong>&lt;${res.safeSequence.map((p) => `P${p}`).join(", ")}&gt;</strong> guarantees every process finishes and releases its resources.`
+        : `The system is in an <strong>Unsafe State</strong>. None of the remaining processes (${res.blockedProcesses.map((p) => `P${p}`).join(", ")}) satisfies Need &le; Work [${res.finalWork.join(", ")}].`;
 
       resultsPanel.innerHTML = `
         <div class="result-banner">
           <div>
-            <span class="eyebrow">Final Verification Result</span>
-            <h3>${res.isSafe ? "System Can Avoid Deadlock" : "No Safe Execution Sequence Found"}</h3>
+            <span class="mini-kicker">Final Result</span>
+            <h3>${res.isSafe ? "System Avoids Deadlock Safely" : "No Safe Sequence Found"}</h3>
           </div>
           ${badgeHtml}
         </div>
@@ -553,14 +573,14 @@ window.SafeFlow = window.SafeFlow || {};
             </div>
           </div>
           <div class="result-stat-box">
-            <h4>Process Execution Order</h4>
-            <p style="font-family:var(--font-mono); font-size:0.84rem; font-weight:700; color:var(--text-dark);">${executionOrderText}</p>
+            <h4>Execution Order</h4>
+            <p style="font-family:var(--font-mono); font-size:0.82rem; font-weight:700; color:var(--ink-900);">${executionOrderText}</p>
           </div>
         </div>
 
         ${allSeqHtml}
 
-        <div class="step-narrative-box ${res.isSafe ? "narrative-safe" : "narrative-unsafe"}" style="margin-bottom:0;">
+        <div class="narrative-callout ${res.isSafe ? "narrative-safe" : "narrative-unsafe"}" style="margin-bottom:0;">
           <p>${explanationText}</p>
         </div>`;
     }
@@ -607,45 +627,38 @@ window.SafeFlow = window.SafeFlow || {};
       const scenarios = SF.Storage.getScenarios();
       if (savedCountBadge) savedCountBadge.textContent = `${scenarios.length} saved`;
 
-      if (scenarios.length === 0) {
-        savedScenariosList.innerHTML = `<div class="storage-empty">No saved scenarios yet. Enter a name above and click Save Current.</div>`;
-      } else {
-        savedScenariosList.innerHTML = scenarios.map((sc) => `
+      savedScenariosList.innerHTML = scenarios.length === 0
+        ? `<div class="storage-empty">No saved scenarios yet.</div>`
+        : scenarios.map((sc) => `
           <div class="storage-item">
             <div class="storage-item-meta">
               <strong>${escapeHtml(sc.name)}</strong>
-              <span>${sc.n} × ${sc.m} &bull; Saved ${escapeHtml(sc.savedAt)}</span>
+              <span>${sc.n} × ${sc.m} &bull; ${escapeHtml(sc.savedAt)}</span>
             </div>
             <div class="storage-item-actions">
-              <button type="button" class="btn btn-sm btn-outline" data-load-scenario="${sc.id}">Load</button>
-              <button type="button" class="btn btn-sm btn-danger-outline" data-del-scenario="${sc.id}">Delete</button>
+              <button type="button" class="btn btn-soft btn-sm" data-load-scenario="${sc.id}">Load</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" data-del-scenario="${sc.id}">Delete</button>
             </div>
           </div>`).join("");
-      }
 
       const history = SF.Storage.getHistory();
-      if (history.length === 0) {
-        simHistoryList.innerHTML = `<div class="storage-empty">No simulation runs recorded yet. Click Check Safe State to log a run.</div>`;
-      } else {
-        simHistoryList.innerHTML = history.map((run) => {
+      simHistoryList.innerHTML = history.length === 0
+        ? `<div class="storage-empty">Run a simulation to log history here.</div>`
+        : history.map((run) => {
           const seqText = run.isSafe
-            ? `Safe: &lt;${run.safeSequence.map((p) => `P${p}`).join(", ")}&gt;`
-            : `Unsafe (Blocked: ${run.blockedProcesses.map((p) => `P${p}`).join(", ")})`;
+            ? `&lt;${run.safeSequence.map((p) => `P${p}`).join(", ")}&gt;`
+            : `Blocked: ${run.blockedProcesses.map((p) => `P${p}`).join(", ")}`;
           return `
             <div class="storage-item">
               <div class="storage-item-meta">
-                <strong>
-                  <span class="history-badge ${run.isSafe ? "safe" : "unsafe"}">${run.isSafe ? "SAFE" : "UNSAFE"}</span>
-                  ${run.n} × ${run.m}
-                </strong>
+                <strong><span class="history-badge ${run.isSafe ? "safe" : "unsafe"}">${run.isSafe ? "SAFE" : "UNSAFE"}</span>${run.n} × ${run.m}</strong>
                 <span>${seqText} &bull; ${escapeHtml(run.ranAt)}</span>
               </div>
               <div class="storage-item-actions">
-                <button type="button" class="btn btn-sm btn-outline" data-load-history="${run.id}">Restore</button>
+                <button type="button" class="btn btn-soft btn-sm" data-load-history="${run.id}">Restore</button>
               </div>
             </div>`;
         }).join("");
-      }
     }
 
     function loadPreset(preset) {
@@ -660,20 +673,19 @@ window.SafeFlow = window.SafeFlow || {};
       renderAllMatrices();
     }
 
-    // Mode Switching (Safety Check vs What-If Resource Request)
     if (modeSafetyTab && modeRequestTab && requestDrawer) {
       modeSafetyTab.addEventListener("click", () => {
         modeSafetyTab.classList.add("active");
         modeRequestTab.classList.remove("active");
         requestDrawer.classList.add("hidden");
-        simModeCaption.textContent = "Checks whether the current system state has a deadlock-free execution sequence.";
+        simModeCaption.textContent = "Edit any cell in Allocation, Maximum, or Available—Need updates live automatically.";
       });
 
       modeRequestTab.addEventListener("click", () => {
         modeRequestTab.classList.add("active");
         modeSafetyTab.classList.remove("active");
         requestDrawer.classList.remove("hidden");
-        simModeCaption.textContent = "Tests whether an immediate resource request Request[i] can be safely granted or must wait.";
+        simModeCaption.textContent = "Test whether a process's immediate resource request Request[i] can be safely granted.";
       });
     }
 
@@ -718,7 +730,7 @@ window.SafeFlow = window.SafeFlow || {};
               <strong>${res.title}</strong>
               <p style="margin-top:0.25rem;">${res.reason}</p>
             </div>
-            ${res.granted ? `<button type="button" class="btn btn-sm btn-secondary" id="applyGrantedStateBtn">Apply Request to Matrices</button>` : ""}
+            ${res.granted ? `<button type="button" class="btn btn-safe btn-sm" id="applyGrantedStateBtn">Apply Request</button>` : ""}
           </div>`;
 
         if (res.safetyResult) {
@@ -737,7 +749,7 @@ window.SafeFlow = window.SafeFlow || {};
       });
     }
 
-    [allocWrap, maxWrap, availWrap].forEach((wrap) => {
+    [availWrap, unifiedMatrixWrap].forEach((wrap) => {
       wrap.addEventListener("input", handleCellEdit);
     });
 
@@ -746,11 +758,11 @@ window.SafeFlow = window.SafeFlow || {};
       const nextM = Number(numResInput.value);
 
       if (!Number.isInteger(nextN) || nextN < 1 || nextN > 10) {
-        showError(["Number of processes (n) must be a whole number between 1 and 10."]);
+        showError(["Processes must be a whole number between 1 and 10."]);
         return;
       }
       if (!Number.isInteger(nextM) || nextM < 1 || nextM > 6) {
-        showError(["Number of resource types (m) must be a whole number between 1 and 6."]);
+        showError(["Resources must be a whole number between 1 and 6."]);
         return;
       }
 
@@ -761,7 +773,6 @@ window.SafeFlow = window.SafeFlow || {};
 
     loadSafeBtn.addEventListener("click", () => loadPreset(SAFE_SAMPLE));
     loadUnsafeBtn.addEventListener("click", () => loadPreset(UNSAFE_SAMPLE));
-
     resetBtn.addEventListener("click", () => {
       clearTrace();
       resizeMatrices(state.n, state.m, true);

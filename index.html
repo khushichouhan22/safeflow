@@ -3,536 +3,439 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SafeFlow – Banker's Algorithm Learning &amp; Simulation Platform</title>
+  <title>SafeFlow – Banker's Algorithm Interactive Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <!-- Architectural Top Navigation -->
-  <header class="site-header" id="top">
+  <!-- Translucent Apple-Style Top Workspace Bar -->
+  <header class="app-header" id="top">
     <div class="container header-inner">
-      <a href="#home" class="brand" aria-label="SafeFlow Home">
+      <a href="#home" class="brand" data-switch-view="home" aria-label="SafeFlow Home">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2" fill="#10B981"/>
-            <rect x="13" y="2.5" width="8.5" height="8.5" rx="2" fill="#3B82F6"/>
-            <rect x="2.5" y="13" width="8.5" height="8.5" rx="2" fill="#3B82F6" fill-opacity="0.45"/>
-            <path d="M13 17.25H21.5M17.25 13V21.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="2.5" fill="#10B981"/>
+            <rect x="13" y="3" width="8" height="8" rx="2.5" fill="#0F172A"/>
+            <rect x="3" y="13" width="8" height="8" rx="2.5" fill="#2563EB"/>
+            <path d="M13 17H21M17 13V21" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="brand-text">
           <strong>SafeFlow</strong>
-          <small>Group G6 &bull; Bro X Code</small>
+          <small>G6 &bull; Bro X Code</small>
         </span>
       </a>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mainNav">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
 
-      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
-        <a href="#home" class="nav-link active" data-section="home">Home</a>
-        <a href="#learn" class="nav-link" data-section="learn">Learn</a>
-        <a href="#matrices" class="nav-link" data-section="matrices">Matrices</a>
-        <a href="#algorithm" class="nav-link" data-section="algorithm">How It Works</a>
-        <a href="#simulator" class="nav-link" data-section="simulator">Simulator Lab</a>
-        <a href="#quiz" class="nav-link" data-section="quiz">Practice Quiz</a>
+      <nav class="segmented-nav" id="mainNav" aria-label="Workspace Views">
+        <button type="button" class="nav-pill active" data-view-target="home">Overview</button>
+        <button type="button" class="nav-pill" data-view-target="learn">Learn <span class="nav-count" id="navLearnCount">1/10</span></button>
+        <button type="button" class="nav-pill" data-view-target="matrices">Matrices &amp; Flow</button>
+        <button type="button" class="nav-pill" data-view-target="simulator">Simulator Lab</button>
+        <button type="button" class="nav-pill" data-view-target="quiz">Practice Quiz</button>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main class="app-main">
     <!-- =====================================================
-         A. HOME / INTERACTIVE HERO LAB
+         VIEW 1: OVERVIEW (HOME / LANDING + INTERACTIVE VAULT)
          ====================================================== -->
-    <section id="home" class="section-hero">
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <div class="container hero-container">
-        <div class="hero-grid">
+    <section id="home" class="workspace-view active" data-view="home">
+      <div class="container">
+        <div class="hero-stage">
           <div class="hero-copy">
-            <div class="pill-badge">
-              <span class="dot-safe"></span>
-              <span>OS Deadlock Avoidance &bull; Interactive Lab</span>
+            <div class="hero-kicker">
+              <span class="status-dot"></span>
+              <span>Operating Systems &bull; Deadlock Avoidance</span>
             </div>
             <h1>SafeFlow</h1>
             <p class="hero-subtitle">Banker's Algorithm Learning &amp; Simulation Platform</p>
             <p class="hero-description">
-              Don't just memorize formulas—watch how an Operating System thinks before lending resources.
-              Learn from scratch, inspect matrices visually, step through live pseudocode, and test custom deadlock scenarios.
+              Learn how an Operating System prevents deadlocks before lending resources.
+              Start from zero with visual lessons, inspect every matrix interactively, and step through live algorithm execution.
             </p>
 
             <div class="hero-actions">
-              <a href="#learn" class="btn btn-primary">
+              <button type="button" class="btn btn-ink btn-lg" data-view-target="learn">
                 <span>1. Start Learning</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </a>
-              <a href="#simulator" class="btn btn-secondary">
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="btn btn-safe btn-lg" data-view-target="simulator">
                 <span>2. Try Simulator</span>
-              </a>
-              <a href="#quiz" class="btn btn-outline-light">
+              </button>
+              <button type="button" class="btn btn-soft btn-lg" data-view-target="quiz">
                 <span>3. Practice Quiz</span>
-              </a>
+              </button>
             </div>
           </div>
 
-          <!-- Interactive Live Hero Banker's Vault Playground -->
-          <div class="hero-vault-panel" aria-label="Interactive Banker's Vault Demonstration">
-            <div class="vault-topbar">
+          <!-- Interactive Banker's Vault Card -->
+          <div class="vault-card" aria-label="Interactive Banker's Vault Analogy">
+            <div class="vault-card-head">
               <div>
-                <span class="vault-eyebrow">Interactive Preview</span>
-                <h2>The Banker's Vault Analogy</h2>
+                <span class="mini-kicker">Interactive Analogy</span>
+                <h2>The Banker's Vault</h2>
               </div>
-              <div class="vault-mode-tabs" role="tablist" aria-label="Vault scenario toggle">
-                <button type="button" class="vault-tab active" data-vault-mode="safe">Safe Lending</button>
-                <button type="button" class="vault-tab" data-vault-mode="unsafe">Deadlock Trap</button>
+              <div class="pill-toggle" role="tablist" aria-label="Vault Scenario">
+                <button type="button" class="pill-toggle-btn active" data-vault-mode="safe">Safe Path</button>
+                <button type="button" class="pill-toggle-btn" data-vault-mode="unsafe">Deadlock</button>
               </div>
             </div>
 
-            <div class="vault-meter-box">
-              <div class="vault-meter-head">
-                <span>Bank Vault Cash (Available Work)</span>
+            <div class="vault-gauge">
+              <div class="vault-gauge-top">
+                <span>Available Cash (Work)</span>
                 <strong id="heroVaultAmount">$3,000 / $10,000</strong>
               </div>
-              <div class="vault-bar-track">
-                <div class="vault-bar-fill" id="heroVaultBar" style="width: 30%;"></div>
+              <div class="meter-track">
+                <div class="meter-fill" id="heroVaultBar" style="width: 30%;"></div>
               </div>
             </div>
 
-            <div class="vault-borrowers" id="heroVaultBorrowers">
-              <!-- Populated by js/app.js -->
-            </div>
+            <div class="vault-borrowers" id="heroVaultBorrowers"></div>
+            <div class="vault-note" id="heroVaultNarrative"></div>
 
-            <div class="vault-narrative" id="heroVaultNarrative"></div>
-
-            <div class="vault-controls">
-              <button type="button" class="btn btn-sm btn-primary" id="heroVaultNextBtn">Next Step &rarr;</button>
-              <button type="button" class="btn btn-sm btn-outline-light" id="heroVaultResetBtn">Reset Demo</button>
-              <span class="vault-step-label" id="heroVaultStepLabel">Step 1 / 4</span>
+            <div class="vault-footer">
+              <div class="vault-btns">
+                <button type="button" class="btn btn-ink btn-sm" id="heroVaultNextBtn">Next Step &rarr;</button>
+                <button type="button" class="btn btn-soft btn-sm" id="heroVaultResetBtn">Reset</button>
+              </div>
+              <span class="mono-muted" id="heroVaultStepLabel">Step 1 / 4</span>
             </div>
           </div>
         </div>
 
-        <!-- Learning Journey Overview -->
-        <div class="journey-strip" aria-label="Learning Journey Overview">
-          <div class="journey-header">
-            <h2>Your 5-Stage Learning Path</h2>
-            <p>Built so a complete beginner can go from zero OS knowledge to debugging deadlock states.</p>
+        <!-- 5-Step Learning Path Bento -->
+        <div class="path-section">
+          <div class="path-header">
+            <h2>Your Learning Journey</h2>
+            <p>Pick a stage below to open that workspace directly.</p>
           </div>
-          <div class="journey-cards">
-            <a href="#learn" class="journey-card">
-              <span class="journey-step">01</span>
-              <h3>Core OS Concepts</h3>
-              <p>OS, processes, resources, deadlock, and safe vs. unsafe states from scratch.</p>
-            </a>
-            <a href="#matrices" class="journey-card">
-              <span class="journey-step">02</span>
-              <h3>The 4 Matrices</h3>
-              <p>Click cells to see how Allocation, Maximum, Available, and Need connect.</p>
-            </a>
-            <a href="#algorithm" class="journey-card">
-              <span class="journey-step">03</span>
-              <h3>Flowchart &amp; Math</h3>
-              <p>Walk through all 7 steps of the safety check with live examples.</p>
-            </a>
-            <a href="#simulator" class="journey-card">
-              <span class="journey-step">04</span>
-              <h3>Debugger Simulator</h3>
-              <p>Edit matrices, test requests, trace pseudocode lines, and explore all sequences.</p>
-            </a>
-            <a href="#quiz" class="journey-card">
-              <span class="journey-step">05</span>
-              <h3>Practice Quiz</h3>
-              <p>Verify your understanding with instant explanations and saved high score.</p>
-            </a>
+          <div class="bento-path">
+            <button type="button" class="bento-step" data-view-target="learn">
+              <span class="bento-num">01</span>
+              <strong>Core OS Concepts</strong>
+              <p>10 interactive lessons from zero: OS, Process, Resources, Deadlock &amp; Safe State.</p>
+            </button>
+            <button type="button" class="bento-step" data-view-target="matrices">
+              <span class="bento-num">02</span>
+              <strong>The 4 Matrices</strong>
+              <p>Explore Allocation, Maximum, Available, and Need = Max &minus; Alloc.</p>
+            </button>
+            <button type="button" class="bento-step" data-view-target="matrices" data-scroll-target="algorithm">
+              <span class="bento-num">03</span>
+              <strong>Algorithm Flowchart</strong>
+              <p>Follow the 7-step safety check logic with live highlighted nodes.</p>
+            </button>
+            <button type="button" class="bento-step" data-view-target="simulator">
+              <span class="bento-num">04</span>
+              <strong>Simulator Studio</strong>
+              <p>Edit matrices, test requests, and watch live pseudocode &amp; resource flow.</p>
+            </button>
+            <button type="button" class="bento-step" data-view-target="quiz">
+              <span class="bento-num">05</span>
+              <strong>Practice Quiz</strong>
+              <p>Check your mastery with instant explanations and saved high score.</p>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         B. LEARN BANKER'S ALGORITHM (FROM ZERO)
+         VIEW 2: LEARN BANKER'S ALGORITHM (FROM ZERO)
          ====================================================== -->
-    <section id="learn" class="section-light">
+    <section id="learn" class="workspace-view" data-view="learn">
       <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Module 01 &bull; Fundamentals From Zero</span>
-          <h2>Learn Banker's Algorithm Step by Step</h2>
-          <p>
-            Zero OS background assumed. Pick any concept on the left to inspect its definition,
-            plain-English breakdown, real-world example, and custom diagram.
-          </p>
+        <div class="view-header">
+          <div>
+            <span class="mini-kicker">Module 01 &bull; Foundations From Zero</span>
+            <h2>Learn Banker's Algorithm Step by Step</h2>
+          </div>
+          <div class="lesson-progress-pill">
+            <span>Explored</span>
+            <strong id="learnProgressText">1 / 10</strong>
+            <div class="mini-track"><div class="mini-fill" id="learnProgressBar" style="width: 10%;"></div></div>
+          </div>
         </div>
 
-        <div class="learn-layout">
-          <aside class="learn-sidebar" aria-label="Concept List">
-            <div class="learn-progress-box">
-              <div class="learn-progress-top">
-                <span>Concepts Explored</span>
-                <strong id="learnProgressText">1 / 10</strong>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" id="learnProgressBar" style="width: 10%;"></div>
-              </div>
-            </div>
-            <div class="concept-list" id="conceptList" role="tablist" aria-label="OS Concepts">
-              <!-- Populated by js/concepts.js -->
-            </div>
+        <div class="learn-shell">
+          <aside class="learn-rail" aria-label="Concept Topics">
+            <div class="concept-list" id="conceptList" role="tablist"></div>
           </aside>
 
-          <article class="concept-viewer surface-card" id="conceptViewer" aria-live="polite">
-            <!-- Populated by js/concepts.js -->
-          </article>
+          <article class="lesson-stage card-elevated" id="conceptViewer" aria-live="polite"></article>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         C. UNDERSTAND THE MATRICES
+         VIEW 3: MATRICES & ALGORITHM FLOWCHART
          ====================================================== -->
-    <section id="matrices" class="section-slate">
+    <section id="matrices" class="workspace-view" data-view="matrices">
       <div class="container">
-        <div class="section-heading light-text">
-          <span class="eyebrow eyebrow-light">Module 02 &bull; Data Structures</span>
-          <h2>Understand the Four Matrices</h2>
-          <p>
-            Banker's Algorithm organizes system state into four structured tables.
-            Once you see how rows (processes) and columns (resource types) align, the logic becomes crystal clear.
-          </p>
+        <div class="view-header">
+          <div>
+            <span class="mini-kicker">Module 02 &amp; 03 &bull; Matrices &amp; Logic</span>
+            <h2>Understand the Matrices &amp; 7-Step Algorithm</h2>
+          </div>
+          <button type="button" class="btn btn-ink btn-sm" data-view-target="simulator">Open Simulator Lab &rarr;</button>
         </div>
 
-        <div class="matrix-cards-grid">
-          <div class="surface-card info-card">
-            <div class="info-card-badge badge-blue">1. Allocation Matrix</div>
-            <h3>Currently Held Resources</h3>
-            <p>Shows how many units of each resource (A, B, C...) are already assigned to each process right now.</p>
+        <!-- 4 Matrix Summary Cards -->
+        <div class="four-up-grid">
+          <div class="card-flat">
+            <span class="tag tag-blue">1. Allocation</span>
+            <h3>Held Resources</h3>
+            <p>Units currently assigned to each process right now.</p>
           </div>
-          <div class="surface-card info-card">
-            <div class="info-card-badge badge-navy">2. Maximum Matrix</div>
-            <h3>Maximum Declared Demand</h3>
-            <p>Shows the highest total units of each resource a process can ever request before finishing.</p>
+          <div class="card-flat">
+            <span class="tag tag-ink">2. Maximum</span>
+            <h3>Peak Demand</h3>
+            <p>Total units a process may ever need to complete.</p>
           </div>
-          <div class="surface-card info-card">
-            <div class="info-card-badge badge-green">3. Available Vector</div>
-            <h3>Free Pool in System</h3>
-            <p>A single row showing how many units of each resource are currently unallocated and free to lend.</p>
+          <div class="card-flat">
+            <span class="tag tag-safe">3. Available</span>
+            <h3>Free System Pool</h3>
+            <p>Unallocated units currently ready to lend.</p>
           </div>
-          <div class="surface-card info-card">
-            <div class="info-card-badge badge-amber">4. Need Matrix</div>
-            <h3>Remaining Requirement</h3>
-            <p>Computed as <strong>Maximum &minus; Allocation</strong>. Represents what each process still needs to finish.</p>
+          <div class="card-flat">
+            <span class="tag tag-amber">4. Need</span>
+            <h3>Remaining Demand</h3>
+            <p><code>Need = Maximum &minus; Allocation</code></p>
           </div>
         </div>
 
-        <div class="formula-banner">
-          <div class="formula-label">Core Equation</div>
-          <div class="formula-math">
-            <code>Need[i][j] = Maximum[i][j] &minus; Allocation[i][j]</code>
-          </div>
-          <p>For process <strong>i</strong> and resource <strong>j</strong>, subtract what it holds from the maximum it needs.</p>
-        </div>
-
-        <div class="surface-card matrix-explorer">
-          <div class="explorer-header">
+        <!-- Interactive Worked Matrix Explorer -->
+        <div class="card-elevated explorer-card">
+          <div class="explorer-top">
             <div>
-              <h3>Interactive Example: Click Any Cell in the Need Matrix</h3>
-              <p>Inspect how each Need value comes directly from Maximum minus Allocation.</p>
+              <h3>Interactive Need Calculator</h3>
+              <p>Click any cell in the <strong>Need Matrix</strong> to highlight its exact subtraction.</p>
             </div>
-            <div class="explorer-callout" id="matrixFormulaCallout">
-              Click a cell in <strong>Need</strong> below to inspect its exact calculation.
+            <div class="equation-pill" id="matrixFormulaCallout">
+              Click a Need cell below to inspect.
             </div>
           </div>
-
           <div class="example-matrices-grid" id="exampleMatricesGrid"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- =====================================================
-         D. HOW BANKER'S ALGORITHM WORKS
-         ====================================================== -->
-    <section id="algorithm" class="section-light">
-      <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Module 03 &bull; Algorithm Walkthrough</span>
-          <h2>How Banker's Algorithm Works</h2>
-          <p>
-            Follow the 7-step safety check. Click any step or use Prev / Next to highlight the matching node in the flowchart
-            and inspect a worked calculation.
-          </p>
-        </div>
-
-        <div class="algo-grid">
-          <div class="surface-card flowchart-panel">
-            <div class="panel-top">
-              <h3>Visual Flowchart</h3>
-              <div class="algo-controls">
-                <button type="button" class="btn btn-sm btn-outline" id="algoPrevBtn">Prev</button>
-                <button type="button" class="btn btn-sm btn-primary" id="algoNextBtn">Next Step</button>
-              </div>
+        <!-- 7-Step Flowchart & Worked Walkthrough -->
+        <div id="algorithm" class="algo-block">
+          <div class="sub-header">
+            <h3>How Banker's Algorithm Executes (7 Steps)</h3>
+            <div class="algo-controls">
+              <button type="button" class="btn btn-soft btn-sm" id="algoPrevBtn">Prev</button>
+              <button type="button" class="btn btn-ink btn-sm" id="algoNextBtn">Next Step &rarr;</button>
             </div>
-            <div class="flowchart-wrap" id="algoFlowchart"></div>
           </div>
 
-          <div class="algo-steps-panel">
-            <div class="algo-steps-list" id="algoStepsList"></div>
-            <div class="surface-card algo-example-box" id="algoExampleBox" aria-live="polite"></div>
+          <div class="algo-grid">
+            <div class="card-elevated flowchart-card">
+              <div class="flowchart-wrap" id="algoFlowchart"></div>
+            </div>
+            <div class="algo-steps-panel">
+              <div class="algo-steps-list" id="algoStepsList"></div>
+              <div class="card-elevated algo-example-box" id="algoExampleBox" aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         E, F, G. INTERACTIVE SIMULATOR LAB & DEBUGGER
+         VIEW 4: SIMULATOR LAB (UNIFIED WORKBENCH + LIVE FLOW)
          ====================================================== -->
-    <section id="simulator" class="section-slate">
+    <section id="simulator" class="workspace-view" data-view="simulator">
       <div class="container">
-        <div class="section-heading light-text">
-          <span class="eyebrow eyebrow-light">Module 04 &bull; Interactive Lab</span>
-          <h2>Banker's Algorithm Debugger &amp; Simulator</h2>
-          <p>
-            Configure processes and resources, test Safety Checks or live Resource Requests, watch pseudocode lines execute, and explore every valid safe sequence.
-          </p>
-        </div>
-
-        <!-- Mode Switcher & Configuration Toolbar -->
-        <div class="surface-card sim-config-card">
-          <div class="sim-toolbar-top">
-            <div class="sim-mode-switch" role="tablist" aria-label="Simulator Mode">
-              <button type="button" class="mode-tab active" id="modeSafetyTab" data-sim-mode="safety">Safety Check Mode</button>
-              <button type="button" class="mode-tab" id="modeRequestTab" data-sim-mode="request">What-If Resource Request</button>
-            </div>
-            <span class="mode-caption" id="simModeCaption">Checks whether the current system state has a deadlock-free execution sequence.</span>
+        <div class="view-header">
+          <div>
+            <span class="mini-kicker">Module 04 &bull; Interactive Studio</span>
+            <h2>Banker's Algorithm Simulator Lab</h2>
           </div>
 
-          <div class="config-row">
-            <div class="config-inputs">
-              <div class="field-group">
+          <div class="pill-toggle" role="tablist" aria-label="Simulator Mode">
+            <button type="button" class="pill-toggle-btn active" id="modeSafetyTab" data-sim-mode="safety">Safety Check</button>
+            <button type="button" class="pill-toggle-btn" id="modeRequestTab" data-sim-mode="request">What-If Request</button>
+          </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="card-elevated studio-toolbar">
+          <div class="toolbar-row">
+            <div class="toolbar-dims">
+              <div class="compact-field">
                 <label for="numProcesses">
-                  Processes (n)
-                  <button type="button" class="tooltip-trigger" data-tooltip="Number of running processes (1 to 10)." aria-label="Processes info">?</button>
+                  Processes
+                  <button type="button" class="tooltip-trigger" data-tooltip="Number of processes P0..Pn-1 (1 to 10)." aria-label="Processes info">?</button>
                 </label>
                 <input type="number" id="numProcesses" min="1" max="10" value="5">
               </div>
-
-              <div class="field-group">
+              <div class="compact-field">
                 <label for="numResources">
-                  Resource Types (m)
-                  <button type="button" class="tooltip-trigger" data-tooltip="Distinct resource categories like A, B, C (1 to 6)." aria-label="Resource types info">?</button>
+                  Resources
+                  <button type="button" class="tooltip-trigger" data-tooltip="Number of resource types A, B, C... (1 to 6)." aria-label="Resources info">?</button>
                 </label>
                 <input type="number" id="numResources" min="1" max="6" value="3">
               </div>
-
-              <button type="button" class="btn btn-outline" id="applyDimensionsBtn">Update Table Size</button>
+              <button type="button" class="btn btn-soft btn-sm" id="applyDimensionsBtn">Resize</button>
             </div>
 
-            <div class="config-actions">
-              <button type="button" class="btn btn-secondary" id="loadSafeSampleBtn">Load Safe Sample</button>
-              <button type="button" class="btn btn-outline" id="loadUnsafeSampleBtn">Load Unsafe Sample</button>
-              <button type="button" class="btn btn-danger-outline" id="resetSimBtn">Reset</button>
+            <div class="toolbar-presets">
+              <button type="button" class="btn btn-soft btn-sm" id="loadSafeSampleBtn">Safe Sample</button>
+              <button type="button" class="btn btn-soft btn-sm" id="loadUnsafeSampleBtn">Unsafe Sample</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="resetSimBtn">Reset</button>
+              <button type="button" class="btn btn-ink" id="checkSafeStateBtn">
+                <span aria-hidden="true">&#9654;</span> Check Safe State
+              </button>
             </div>
           </div>
 
+          <p class="mode-subcaption" id="simModeCaption">
+            Edit any cell in Allocation, Maximum, or Available—Need updates live automatically.
+          </p>
+
           <!-- Optional What-If Resource Request Drawer -->
           <div class="request-drawer hidden" id="requestDrawer">
-            <div class="request-drawer-head">
+            <div class="request-drawer-inner">
               <div>
                 <strong>Test New Resource Request (Request[i])</strong>
-                <span>Simulate if the OS should GRANT or DENY an immediate resource request from a process.</span>
+                <span>Check if granting an immediate request leaves the system Safe or must wait.</span>
               </div>
               <div class="request-controls">
                 <label for="requestProcessSelect">Process:</label>
                 <select id="requestProcessSelect"></select>
                 <div class="request-inputs-wrap" id="requestInputsWrap"></div>
-                <button type="button" class="btn btn-primary btn-sm" id="testRequestBtn">Test Request</button>
+                <button type="button" class="btn btn-ink btn-sm" id="testRequestBtn">Test Request</button>
               </div>
             </div>
             <div class="request-outcome hidden" id="requestOutcomeBox" aria-live="polite"></div>
           </div>
 
-          <!-- Validation Alert Banner -->
           <div class="alert-banner hidden" id="simErrorBanner" role="alert"></div>
         </div>
 
-        <!-- Editable Matrices Workspace -->
-        <div class="sim-matrices-layout">
-          <div class="surface-card matrix-card">
-            <div class="matrix-card-head">
-              <h3>
-                Allocation Matrix
-                <button type="button" class="tooltip-trigger" data-tooltip="Resources currently assigned to each process. Must be >= 0 and <= Maximum." aria-label="Allocation Matrix info">?</button>
-              </h3>
-              <span class="matrix-dim-badge" id="allocDimBadge">5 &times; 3</span>
+        <!-- Unified Studio Matrix Workbench -->
+        <div class="card-elevated workbench-card">
+          <div class="avail-strip">
+            <div class="avail-label">
+              <strong>Available Resources Pool</strong>
+              <button type="button" class="tooltip-trigger" data-tooltip="Free units currently unallocated in the OS. Initial Work = Available." aria-label="Available info">?</button>
+              <span class="dim-pill" id="availDimBadge">1 &times; 3</span>
             </div>
-            <div class="table-scroll" id="allocMatrixWrap"></div>
+            <div id="availVectorWrap" class="avail-inputs-row"></div>
           </div>
 
-          <div class="surface-card matrix-card">
-            <div class="matrix-card-head">
-              <h3>
-                Maximum Matrix
-                <button type="button" class="tooltip-trigger" data-tooltip="Maximum total units each process can ever request to finish." aria-label="Maximum Matrix info">?</button>
-              </h3>
-              <span class="matrix-dim-badge" id="maxDimBadge">5 &times; 3</span>
-            </div>
-            <div class="table-scroll" id="maxMatrixWrap"></div>
-          </div>
-
-          <div class="surface-card matrix-card">
-            <div class="matrix-card-head">
-              <h3>
-                Available Resources
-                <button type="button" class="tooltip-trigger" data-tooltip="Unallocated units currently free in the pool. Initial Work = Available." aria-label="Available Resources info">?</button>
-              </h3>
-              <span class="matrix-dim-badge" id="availDimBadge">1 &times; 3</span>
-            </div>
-            <div class="table-scroll" id="availVectorWrap"></div>
-          </div>
-
-          <div class="surface-card matrix-card need-card">
-            <div class="matrix-card-head">
-              <h3>
-                Need Matrix <small>(Auto: Max &minus; Alloc)</small>
-                <button type="button" class="tooltip-trigger" data-tooltip="Automatically calculated remaining demand: Need[i][j] = Maximum[i][j] - Allocation[i][j]." aria-label="Need Matrix info">?</button>
-              </h3>
-              <span class="matrix-dim-badge" id="needDimBadge">5 &times; 3</span>
-            </div>
-            <div class="table-scroll" id="needMatrixWrap"></div>
+          <div class="unified-table-wrap" id="unifiedMatrixWrap">
+            <!-- Unified Process | Allocation | Maximum | Need table rendered by simulator.js -->
           </div>
         </div>
 
-        <!-- Run Action Bar -->
-        <div class="sim-run-bar">
-          <button type="button" class="btn btn-primary btn-lg" id="checkSafeStateBtn">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M6 4L16 10L6 16V4Z" fill="currentColor"/>
-            </svg>
-            Check Safe State
-          </button>
-          <span class="run-hint">Validates inputs, computes Need, and launches the live pseudocode &amp; resource vault debugger.</span>
-        </div>
-
-        <!-- F. STEP-BY-STEP VISUALIZATION & DEBUGGER PANEL -->
-        <div class="surface-card visualizer-card hidden" id="visualizerPanel" aria-live="polite">
-          <div class="visualizer-header">
+        <!-- STEP-BY-STEP VISUALIZATION & ANIMATED SYSTEM FLOW -->
+        <div class="card-elevated studio-trace hidden" id="visualizerPanel" aria-live="polite">
+          <div class="trace-head">
             <div>
-              <span class="eyebrow">Live Banker's Debugger</span>
-              <h3>Step-by-Step Execution Trace</h3>
+              <span class="mini-kicker">Step-by-Step Execution</span>
+              <h3>Live Algorithm Studio</h3>
             </div>
-
             <div class="playback-controls">
-              <button type="button" class="btn btn-sm btn-outline" id="stepPrevBtn" disabled>&larr; Previous Step</button>
-              <button type="button" class="btn btn-sm btn-primary" id="stepNextBtn">Next Step &rarr;</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="autoPlayBtn">Auto Play</button>
-              <button type="button" class="btn btn-sm btn-outline" id="jumpResultBtn">Jump to Final Result</button>
+              <button type="button" class="btn btn-soft btn-sm" id="stepPrevBtn" disabled>&larr; Prev</button>
+              <button type="button" class="btn btn-ink btn-sm" id="stepNextBtn">Next &rarr;</button>
+              <button type="button" class="btn btn-safe btn-sm" id="autoPlayBtn">Auto Play</button>
+              <button type="button" class="btn btn-soft btn-sm" id="jumpResultBtn">Final Result</button>
             </div>
           </div>
 
-          <div class="trace-progress">
+          <div class="trace-progress-bar">
             <div class="trace-progress-meta">
               <span id="stepCounterText">Step 1 of 1</span>
               <span id="stepPhaseTag" class="phase-tag">Initialization</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="traceProgressBar" style="width: 0%;"></div>
+            <div class="meter-track light">
+              <div class="meter-fill" id="traceProgressBar" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- Plain-English Narrative -->
-          <div class="step-narrative-box" id="stepNarrativeBox"></div>
+          <div class="narrative-callout" id="stepNarrativeBox"></div>
 
-          <!-- Debugger Split: Pseudocode Tracer + Live Resource Vault & Process Nodes -->
-          <div class="debugger-split">
-            <div class="pseudocode-panel">
-              <h4>Algorithm Execution Line</h4>
-              <ol class="pseudocode-list" id="pseudocodeList"></ol>
+          <!-- Animated Resource Flow SVG + Pseudocode Tracer -->
+          <div class="studio-split">
+            <div class="flow-canvas-box">
+              <div class="box-label">Live Resource &amp; Process Flow</div>
+              <div id="systemFlowSvg" class="system-flow-svg"></div>
             </div>
 
-            <div class="vault-live-panel">
-              <h4>System Resource Vault (Work / Total Capacity)</h4>
-              <div class="vault-bars-grid" id="liveVaultBars"></div>
-            </div>
-          </div>
-
-          <!-- Visual Process Nodes Grid -->
-          <div class="process-nodes-section">
-            <h4>Process Execution State Map</h4>
-            <div class="process-nodes-grid" id="processNodesGrid"></div>
-          </div>
-
-          <!-- Live State Widgets -->
-          <div class="trace-dashboard-grid">
-            <div class="trace-widget">
-              <h4>
-                Current Process Check
-                <button type="button" class="tooltip-trigger" data-tooltip="Checks whether Need[i][j] <= Work[j] for every resource type j." aria-label="Need vs Work comparison info">?</button>
-              </h4>
-              <div id="currentCheckWidget" class="check-widget-body"></div>
-            </div>
-
-            <div class="trace-widget">
-              <h4>
-                Work Vector (Available Pool)
-                <button type="button" class="tooltip-trigger" data-tooltip="Work tracks resources available as processes finish and release their Allocation." aria-label="Work vector info">?</button>
-              </h4>
-              <div id="workVectorWidget" class="vector-widget-body"></div>
-            </div>
-
-            <div class="trace-widget">
-              <h4>
-                Finish Array
-                <button type="button" class="tooltip-trigger" data-tooltip="Boolean flags showing which processes have completed simulated execution." aria-label="Finish array info">?</button>
-              </h4>
-              <div id="finishArrayWidget" class="finish-widget-body"></div>
-            </div>
-
-            <div class="trace-widget">
-              <h4>
-                Safe Sequence Generated
-                <button type="button" class="tooltip-trigger" data-tooltip="Ordered list of processes that can safely finish without deadlock." aria-label="Safe sequence info">?</button>
-              </h4>
-              <div id="safeSequenceWidget" class="sequence-widget-body"></div>
+            <div class="studio-right-stack">
+              <div class="code-box">
+                <div class="box-label">Executing Pseudocode</div>
+                <ol class="pseudocode-list" id="pseudocodeList"></ol>
+              </div>
+              <div class="vault-bars-box">
+                <div class="box-label">Work Vector Capacity</div>
+                <div id="liveVaultBars" class="vault-bars-grid"></div>
+              </div>
             </div>
           </div>
 
-          <details class="trace-log-details" open>
-            <summary>Execution Log History</summary>
+          <!-- Detailed State Widgets -->
+          <div class="widgets-four">
+            <div class="mini-widget">
+              <h4>Need &le; Work Check</h4>
+              <div id="currentCheckWidget"></div>
+            </div>
+            <div class="mini-widget">
+              <h4>Work Vector</h4>
+              <div id="workVectorWidget"></div>
+            </div>
+            <div class="mini-widget">
+              <h4>Finish Array</h4>
+              <div id="finishArrayWidget"></div>
+            </div>
+            <div class="mini-widget">
+              <h4>Safe Sequence</h4>
+              <div id="safeSequenceWidget"></div>
+            </div>
+          </div>
+
+          <details class="trace-log-details">
+            <summary>View Full Execution Log</summary>
             <ol class="trace-log-list" id="traceLogList"></ol>
           </details>
         </div>
 
-        <!-- G. RESULTS SECTION -->
-        <div class="surface-card results-card hidden" id="resultsPanel" aria-live="polite"></div>
+        <!-- RESULTS PANEL -->
+        <div class="card-elevated results-card hidden" id="resultsPanel" aria-live="polite"></div>
 
         <!-- SAVED SCENARIOS & SIMULATION HISTORY -->
         <div class="storage-grid">
-          <div class="surface-card storage-card">
+          <div class="card-elevated storage-card">
             <div class="storage-head">
               <div>
-                <span class="eyebrow">Browser Storage</span>
+                <span class="mini-kicker">Saved Locally</span>
                 <h3>Saved Scenarios</h3>
               </div>
-              <span class="matrix-dim-badge" id="savedCountBadge">0 saved</span>
+              <span class="dim-pill" id="savedCountBadge">0 saved</span>
             </div>
             <div class="save-scenario-form">
-              <input type="text" id="scenarioNameInput" maxlength="48" placeholder="Scenario name (e.g. Lab Question 1)" aria-label="Scenario name">
-              <button type="button" class="btn btn-sm btn-primary" id="saveScenarioBtn">Save Current</button>
+              <input type="text" id="scenarioNameInput" maxlength="48" placeholder="Scenario name (e.g. Lab Q1)" aria-label="Scenario name">
+              <button type="button" class="btn btn-ink btn-sm" id="saveScenarioBtn">Save Current</button>
             </div>
             <div class="storage-list" id="savedScenariosList"></div>
           </div>
 
-          <div class="surface-card storage-card">
+          <div class="card-elevated storage-card">
             <div class="storage-head">
               <div>
-                <span class="eyebrow">Recent Runs</span>
+                <span class="mini-kicker">Recent Runs</span>
                 <h3>Simulation History</h3>
               </div>
-              <button type="button" class="btn btn-sm btn-danger-outline" id="clearHistoryBtn">Clear History</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" id="clearHistoryBtn">Clear</button>
             </div>
             <div class="storage-list" id="simHistoryList"></div>
           </div>
@@ -541,29 +444,25 @@
     </section>
 
     <!-- =====================================================
-         H. PRACTICE QUIZ
+         VIEW 5: PRACTICE QUIZ
          ====================================================== -->
-    <section id="quiz" class="section-light">
+    <section id="quiz" class="workspace-view" data-view="quiz">
       <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Module 05 &bull; Knowledge Check</span>
-          <h2>Practice Quiz</h2>
-          <p>Test your grasp of Banker's Algorithm, matrix math, and safe vs. unsafe states.</p>
+        <div class="view-header">
+          <div>
+            <span class="mini-kicker">Module 05 &bull; Knowledge Check</span>
+            <h2>Practice Quiz</h2>
+          </div>
         </div>
-
-        <div class="surface-card quiz-card" id="quizContainer"></div>
+        <div class="card-elevated quiz-stage" id="quizContainer"></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="app-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>SafeFlow</strong> &mdash; Banker's Algorithm Learning &amp; Simulation Platform
-      </div>
-      <div class="footer-meta">
-        Operating Systems Assignment &bull; Group G6 &ndash; Bro X Code
-      </div>
+      <span><strong>SafeFlow</strong> &mdash; Banker's Algorithm Learning &amp; Simulation Platform</span>
+      <span>Operating Systems Assignment &bull; Group G6 &ndash; Bro X Code</span>
     </div>
   </footer>
 
